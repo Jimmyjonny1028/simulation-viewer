@@ -14,10 +14,7 @@
       "import": "./dist/data/index.js"
     }
   },
-  "files": [
-    "dist",
-    "THIRD_PARTY_NOTICES.md"
-  ],
+  "files": ["dist"],
   "sideEffects": false,
   "license": "MIT",
   "repository": {
