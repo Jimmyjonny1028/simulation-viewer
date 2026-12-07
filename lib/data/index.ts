@@ -2,10 +2,6 @@ export {
   getSimulationOptions,
   getSimulationResult,
 } from "./get-simulation-result"
-export {
-  getChannelSimulationResult,
-  getEyeDiagramResult,
-} from "./channel-results"
 export { toSimulationCsv } from "./csv"
 export type {
   AcSweepView,

@@ -6,8 +6,6 @@ export {
 export {
   getSimulationOptions,
   getSimulationResult,
-  getChannelSimulationResult,
-  getEyeDiagramResult,
   toSimulationCsv,
   type AcSweepView,
   type OperatingPoint,
