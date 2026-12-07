@@ -28,10 +28,9 @@
     "enabled": true,
     "rules": {
       "recommended": true,
-      "suspicious": { "noExplicitAny": "off" },
-      "complexity": { "noForEach": "off" },
-      "correctness": { "useExhaustiveDependencies": "off" },
-      "a11y": { "useKeyWithClickEvents": "off", "noSvgWithoutTitle": "off" },
+      "suspicious": { "noExplicitAny": "error" },
+      "complexity": { "noForEach": "error" },
+      "a11y": { "useKeyWithClickEvents": "off" },
       "style": {
         "noNonNullAssertion": "off",
         "useNumberNamespace": "off",

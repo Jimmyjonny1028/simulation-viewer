@@ -6,7 +6,18 @@ import {
   scale,
   translate,
 } from "transformation-matrix"
-import type { Sample } from "./types"
+import { getDisplayY } from "./get-simulation-result"
+import type { Sample, SimulationSeries } from "./types"
+
+export function* getAxisCoordinates(
+  series: readonly SimulationSeries[],
+  coordinate: "x" | "y",
+): Generator<number> {
+  for (const entry of series)
+    for (const path of entry.windows ?? [entry.points])
+      for (const point of path)
+        yield coordinate === "x" ? point.x : getDisplayY(point, entry)
+}
 
 export interface Axis {
   min: number

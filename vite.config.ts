@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       lib: fileURLToPath(new URL("./lib", import.meta.url)),
+      tests: fileURLToPath(new URL("./tests", import.meta.url)),
       examples: fileURLToPath(new URL("./examples", import.meta.url)),
     },
   },

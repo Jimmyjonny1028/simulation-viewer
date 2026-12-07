@@ -7,11 +7,11 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./data": {
       "types": "./dist/data/index.d.ts",
-      "import": "./dist/data/index.js"
+      "default": "./dist/data/index.js"
     }
   },
   "files": ["dist"],
@@ -22,8 +22,8 @@
     "url": "https://github.com/tscircuit/simulation-viewer"
   },
   "packageManager": "bun@1.4.3",
-  "engines": {
-    "node": "24.x"
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "start": "cosmos",
@@ -40,9 +40,8 @@
     "format:check": "biome format ."
   },
   "peerDependencies": {
-    "circuit-json": ">=0.0.565",
-    "react": ">=18.0.0",
-    "react-dom": ">=18.0.0"
+    "circuit-json": "*",
+    "react": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -54,6 +53,7 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
     "circuit-json": "0.0.565",
+    "pver": "0.0.43",
     "react": "19.1.0",
     "react-cosmos": "7.0.0",
     "react-cosmos-plugin-vite": "7.0.0",

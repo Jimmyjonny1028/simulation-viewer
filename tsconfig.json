@@ -10,6 +10,7 @@
     "paths": {
       "lib": ["lib/index.ts"],
       "lib/*": ["lib/*"],
+      "tests/*": ["tests/*"],
       "examples/*": ["examples/*"]
     },
     "esModuleInterop": true,

@@ -1,10 +1,10 @@
 // Adapted from tscircuit/circuit-to-svg at 8c0c6c67833fcb74fab0f2fc0626b87a59f4fd4b.
 // ISC license; see ./index.ts.
 import type {
+  AnyCircuitElement,
   SimulationExperiment,
   SimulationParameterSweepCoordinate,
 } from "circuit-json"
-import type { AnyCircuitElement as CircuitJsonWithSimulation } from "circuit-json"
 
 type AcSweepType = "linear" | "decade" | "octave"
 
@@ -36,7 +36,7 @@ const createAcSweepCircuitJson = ({
   name: string
   sweepType: AcSweepType
   frequencies: [number, ...number[]]
-}): CircuitJsonWithSimulation[] => [
+}): AnyCircuitElement[] => [
   {
     type: "simulation_experiment",
     simulation_experiment_id: id,
@@ -98,7 +98,7 @@ export const dcOperatingPointCircuitJson = [
     current: 1.2,
     color: "#dc2626",
   },
-] satisfies CircuitJsonWithSimulation[]
+] satisfies AnyCircuitElement[]
 
 export const dcVoltageSweepCircuitJson = [
   {
@@ -136,7 +136,7 @@ export const dcVoltageSweepCircuitJson = [
     current_levels: [0, 0.45, 0.9, 1.35, 1.65, 1.65],
     color: "#dc2626",
   },
-] satisfies CircuitJsonWithSimulation[]
+] satisfies AnyCircuitElement[]
 
 export const dcCurrentSweepCircuitJson = [
   {
@@ -174,7 +174,7 @@ export const dcCurrentSweepCircuitJson = [
     current_levels: [0, 0.0018, 0.0036, 0.0054, 0.0071, 0.0075],
     color: "#dc2626",
   },
-] satisfies CircuitJsonWithSimulation[]
+] satisfies AnyCircuitElement[]
 
 export const acLinearSweepCircuitJson = createAcSweepCircuitJson({
   id: "simulation_experiment_ac_linear_sweep",
@@ -233,7 +233,7 @@ const createParameterSweepHeader = ({
 }: {
   experiment: SimulationExperiment
   sweepId: string
-}): CircuitJsonWithSimulation[] => [
+}): AnyCircuitElement[] => [
   experiment,
   {
     type: "simulation_parameter_sweep",
@@ -317,9 +317,9 @@ export const parameterTransientCircuitJson = (() => {
             (currentLevel) => currentLevel * parameterSweepCase.transientScale,
           ),
         },
-      ] satisfies CircuitJsonWithSimulation[]
+      ] satisfies AnyCircuitElement[]
     }),
-  ] satisfies CircuitJsonWithSimulation[]
+  ] satisfies AnyCircuitElement[]
 })()
 
 export const parameterOperatingPointCircuitJson = (() => {
@@ -364,9 +364,9 @@ export const parameterOperatingPointCircuitJson = (() => {
           name: "I(RLOAD)",
           current: parameterSweepCase.operatingPointCurrent,
         },
-      ] satisfies CircuitJsonWithSimulation[]
+      ] satisfies AnyCircuitElement[]
     }),
-  ] satisfies CircuitJsonWithSimulation[]
+  ] satisfies AnyCircuitElement[]
 })()
 
 export const parameterDcSweepCircuitJson = (() => {
@@ -427,9 +427,9 @@ export const parameterDcSweepCircuitJson = (() => {
               parameterSweepCase.coordinate,
           ),
         },
-      ] satisfies CircuitJsonWithSimulation[]
+      ] satisfies AnyCircuitElement[]
     }),
-  ] satisfies CircuitJsonWithSimulation[]
+  ] satisfies AnyCircuitElement[]
 })()
 
 export const parameterAcSweepCircuitJson = (() => {
@@ -489,7 +489,7 @@ export const parameterAcSweepCircuitJson = (() => {
             im: im * parameterSweepCase.acScale,
           })),
         },
-      ] satisfies CircuitJsonWithSimulation[]
+      ] satisfies AnyCircuitElement[]
     }),
-  ] satisfies CircuitJsonWithSimulation[]
+  ] satisfies AnyCircuitElement[]
 })()

@@ -17,16 +17,6 @@ import {
 } from "../utils/plot-geometry"
 import { SimulationCursor } from "./SimulationCursor"
 
-export function* axisValues(
-  series: readonly SimulationSeries[],
-  coordinate: "x" | "y",
-): Generator<number> {
-  for (const entry of series)
-    for (const path of entry.windows ?? [entry.points])
-      for (const point of path)
-        yield coordinate === "x" ? point.x : getDisplayY(point, entry)
-}
-
 export interface ChartPane {
   id: string
   title: string
@@ -99,7 +89,7 @@ export function SimulationChart({
   )
   const yProjection = useMemo(
     () => createAxisProjection({ axis: yAxis, startPx: bottom, endPx: top }),
-    [yAxis, bottom, top],
+    [yAxis, bottom],
   )
   const xTicks: { coordinate: number; label: string; x: number }[] = []
   let previousTickEnd = -Infinity

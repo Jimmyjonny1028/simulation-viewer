@@ -1,10 +1,11 @@
-import { transientCircuit } from "examples/data/circuit-to-svg"
+import { mixedTransientCircuit } from "examples/data/circuit-to-svg"
 import { type SimulationCircuitJson, SimulationViewer } from "lib"
 import { useState } from "react"
 
 export default function FileInputFixture() {
-  const [circuitJson, setCircuitJson] =
-    useState<SimulationCircuitJson>(transientCircuit)
+  const [circuitJson, setCircuitJson] = useState<SimulationCircuitJson>(
+    mixedTransientCircuit,
+  )
   const [error, setError] = useState<string>()
   return (
     <>

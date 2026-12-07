@@ -1,5 +1,5 @@
 import { useMemo, useReducer, useState } from "react"
-import { buildAxis } from "../data/axes"
+import { buildAxis, getAxisCoordinates } from "../data/axes"
 import { formatMeasurement, formatNumber, getDisplayUnit } from "../data/format"
 import type {
   ChartPaneKind,
@@ -10,7 +10,7 @@ import {
   INITIAL_SAMPLE_CURSOR,
   sampleCursorReducer,
 } from "../utils/sample-cursor"
-import { type ChartPane, SimulationChart, axisValues } from "./SimulationChart"
+import { type ChartPane, SimulationChart } from "./SimulationChart"
 
 export function SimulationResults({
   simulationResults,
@@ -50,7 +50,7 @@ export function SimulationResults({
             id: `${index}:${key}`,
             simulationResult: model,
             series,
-            yAxis: buildAxis(axisValues(series, "y")),
+            yAxis: buildAxis(getAxisCoordinates(series, "y")),
             title:
               key === "scope"
                 ? "Oscilloscope"
@@ -67,7 +67,7 @@ export function SimulationResults({
   )
   const xAxis = useMemo(
     () =>
-      buildAxis(axisValues(simulationResult.series, "x"), {
+      buildAxis(getAxisCoordinates(simulationResult.series, "x"), {
         scale: simulationResult.xAxis.scale,
         disablePadding: true,
       }),

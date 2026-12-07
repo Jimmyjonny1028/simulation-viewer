@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises"
 import AxeBuilder from "@axe-core/playwright"
 import { type Page, expect, test } from "@playwright/test"
-import { biasCircuit, transientCircuit } from "../examples/data/circuit-to-svg"
+import {
+  dcOperatingPointCircuitJson,
+  mixedTransientCircuit,
+} from "../examples/data/circuit-to-svg"
 import { upstreamCases } from "../tests/fixtures/upstream-circuits"
 
 const transient = "examples/transient/voltage-and-current.fixture.tsx"
@@ -444,8 +447,8 @@ test("host file input replaces results and recovers from invalid documents", asy
     "Expected a Circuit JSON array",
   )
   for (const [name, circuit] of [
-    ["transient", transientCircuit],
-    ["bias", biasCircuit],
+    ["transient", mixedTransientCircuit],
+    ["bias", dcOperatingPointCircuitJson],
   ] as const)
     await upload.setInputFiles({
       name: `${name}.json`,

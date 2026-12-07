@@ -2,10 +2,10 @@ import { expect, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
 import { channelCircuit } from "../examples/data/channel-eye"
 import {
-  acCircuit,
-  multipleSimulations as allCircuits,
-  biasCircuit,
-  transientCircuit,
+  acDecadeSweepCircuitJson,
+  dcOperatingPointCircuitJson,
+  mixedTransientCircuit,
+  multipleSimulations,
 } from "../examples/data/circuit-to-svg"
 import { SimulationViewer } from "../lib"
 import { formatSampleReading } from "../lib/utils/measurements"
@@ -18,7 +18,7 @@ test("compact measurement labels normalize prefix boundaries and degree symbols"
 
 test("server rendering produces native charts and no image/transform navigation", () => {
   const html = renderToStaticMarkup(
-    <SimulationViewer circuitJson={transientCircuit} />,
+    <SimulationViewer circuitJson={mixedTransientCircuit} />,
   )
   expect(html).toMatch(/<svg/)
   expect(html).toMatch(/Voltage versus Time/)
@@ -35,12 +35,12 @@ test("loading, absent experiments, pending results and render errors have distin
   )
   expect(
     renderToStaticMarkup(
-      <SimulationViewer circuitJson={[transientCircuit[0]!]} />,
+      <SimulationViewer circuitJson={[mixedTransientCircuit[0]!]} />,
     ),
   ).toMatch(/No recorded results/)
   const error = renderToStaticMarkup(
     <SimulationViewer
-      circuitJson={transientCircuit}
+      circuitJson={mixedTransientCircuit}
       simulationExperimentId="missing"
     />,
   )
@@ -51,7 +51,7 @@ test("loading, absent experiments, pending results and render errors have distin
 
 test("DC operating points render as a measurement table", () => {
   const html = renderToStaticMarkup(
-    <SimulationViewer circuitJson={biasCircuit} />,
+    <SimulationViewer circuitJson={dcOperatingPointCircuitJson} />,
   )
   expect(html).toMatch(/DC operating points/)
   expect(html).toMatch(/3.3 V/)
@@ -61,12 +61,15 @@ test("DC operating points render as a measurement table", () => {
 
 test("AC defaults to linked magnitude and phase, with a controlled single-pane option", () => {
   const both = renderToStaticMarkup(
-    <SimulationViewer circuitJson={acCircuit} />,
+    <SimulationViewer circuitJson={acDecadeSweepCircuitJson} />,
   )
   expect(both).toMatch(/Voltage versus Frequency/)
   expect(both).toMatch(/Phase versus Frequency/)
   const phase = renderToStaticMarkup(
-    <SimulationViewer circuitJson={acCircuit} acSweepView="phase" />,
+    <SimulationViewer
+      circuitJson={acDecadeSweepCircuitJson}
+      acSweepView="phase"
+    />,
   )
   expect(phase).toMatch(/Phase versus Frequency/)
   expect(phase).not.toMatch(/Voltage versus Frequency/)
@@ -75,7 +78,7 @@ test("AC defaults to linked magnitude and phase, with a controlled single-pane o
 test("hosts can render controlled results without selectors or application chrome", () => {
   const html = renderToStaticMarkup(
     <SimulationViewer
-      circuitJson={allCircuits}
+      circuitJson={multipleSimulations}
       simulationExperimentId="simulation_experiment_ac_decade_sweep"
       acSweepView="phase"
       hideControls
@@ -109,8 +112,8 @@ test("a host can select an eye without displaying result controls", () => {
 test("multiple server-rendered viewers have unique clipping identifiers", () => {
   const html = renderToStaticMarkup(
     <>
-      <SimulationViewer circuitJson={transientCircuit} />
-      <SimulationViewer circuitJson={transientCircuit} />
+      <SimulationViewer circuitJson={mixedTransientCircuit} />
+      <SimulationViewer circuitJson={mixedTransientCircuit} />
     </>,
   )
   const ids = [...html.matchAll(/<clipPath id="([^"]+)"/g)].map(

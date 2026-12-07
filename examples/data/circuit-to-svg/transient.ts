@@ -1,8 +1,8 @@
 // Adapted from tscircuit/circuit-to-svg at 8c0c6c67833fcb74fab0f2fc0626b87a59f4fd4b.
 // ISC license; see ./index.ts.
 import type {
+  AnyCircuitElement,
   CircuitJson,
-  AnyCircuitElement as CircuitJsonWithSimulation,
   SimulationTransientCurrentGraph,
   SimulationTransientVoltageGraph,
 } from "circuit-json"
@@ -199,7 +199,7 @@ export const scopeCircuit: CircuitJson = (() => {
       timestamps_ms: [0, 1, 2],
       voltage_levels: [3.25, 3.3, 3.35],
       name: "N5",
-    } as CircuitJsonWithSimulation,
+    } as AnyCircuitElement,
     {
       type: "simulation_transient_voltage_graph",
       simulation_transient_voltage_graph_id: "graph-l1",
@@ -212,7 +212,7 @@ export const scopeCircuit: CircuitJson = (() => {
       timestamps_ms: [0, 1, 2],
       voltage_levels: [0, 5, 10],
       name: "N7",
-    } as CircuitJsonWithSimulation,
+    } as AnyCircuitElement,
     {
       type: "simulation_oscilloscope_trace",
       simulation_oscilloscope_trace_id: "scope-trace-vout",
@@ -300,12 +300,16 @@ export const mixedScopeCircuit: CircuitJson = (() => {
   ]
 })()
 
-function createScopeDisplayCircuit(
-  channelCount: number,
-  experimentId: string,
-  options: { includeCurrentChannel?: boolean } = {},
-): CircuitJsonWithSimulation[] {
-  const circuit: CircuitJsonWithSimulation[] = [
+function createScopeDisplayCircuit({
+  channelCount,
+  experimentId,
+  includeCurrentChannel = false,
+}: {
+  channelCount: number
+  experimentId: string
+  includeCurrentChannel?: boolean
+}): AnyCircuitElement[] {
+  const circuit: AnyCircuitElement[] = [
     {
       type: "simulation_experiment",
       simulation_experiment_id: experimentId,
@@ -317,7 +321,7 @@ function createScopeDisplayCircuit(
   for (let index = 0; index < channelCount; index++) {
     const channelNumber = index + 1
     const isCurrentChannel =
-      Boolean(options.includeCurrentChannel) && channelNumber === channelCount
+      includeCurrentChannel && channelNumber === channelCount
     const color =
       ["#315cff", "#ff8c00", "#00c88a", "#ff42e6", "#7c4dff"][index] ??
       "#315cff"
@@ -400,15 +404,15 @@ function createScopeDisplayCircuit(
 
   return circuit
 }
-export const fourChannelScopeCircuit = createScopeDisplayCircuit(
-  4,
-  "exp-four-channel-display",
-)
-export const fiveChannelScopeCircuit = createScopeDisplayCircuit(
-  5,
-  "exp-five-channel-display",
-  { includeCurrentChannel: true },
-)
+export const fourChannelScopeCircuit = createScopeDisplayCircuit({
+  channelCount: 4,
+  experimentId: "exp-four-channel-display",
+})
+export const fiveChannelScopeCircuit = createScopeDisplayCircuit({
+  channelCount: 5,
+  experimentId: "exp-five-channel-display",
+  includeCurrentChannel: true,
+})
 
 // tests/sim/simulation-graph-long-legend-names.test.ts
 export const longLabelsCircuit: CircuitJson = (() => {
@@ -478,7 +482,7 @@ export const dacCircuit: CircuitJson = (() => {
       experiment_type: "spice_transient_analysis",
     },
     ...["DAC output (behavioral)", "After 1k / 100nF filter"].map(
-      (name, index): CircuitJsonWithSimulation => ({
+      (name, index): AnyCircuitElement => ({
         type: "simulation_transient_voltage_graph",
         simulation_transient_voltage_graph_id: `dac_${index}`,
         simulation_experiment_id: "dac",

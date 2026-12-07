@@ -30,6 +30,8 @@ The host owns application navigation, file loading, borders, and export actions.
 
 The React-free `@tscircuit/simulation-viewer/data` entrypoint exports `getSimulationOptions`, `getSimulationResult`, `getChannelSimulationResult`, `getEyeDiagramResult`, and `toSimulationCsv`. CSV preserves original samples and physical units.
 
+Install a released version with `bun add https://jscdn.tscircuit.com/@tscircuit/simulation-viewer/VERSION.tgz`. The host supplies React 18.2 or 19 and `circuit-json`.
+
 ## Development
 
 ```sh
@@ -45,5 +47,7 @@ bun run build:site
 ```
 
 Cosmos runs at http://localhost:5000. `bun run build` builds the package; `bun pm pack` creates a local installable archive. `bun run build:site` exports Cosmos to `cosmos-export` for Vercel.
+
+Changes merged into `main` release through pver to GitHub Packages and verify the public CDN archive, following system-block-viewer.
 
 Analog fixtures are adapted from [circuit-to-svg](https://github.com/tscircuit/circuit-to-svg/tree/8c0c6c67833fcb74fab0f2fc0626b87a59f4fd4b); their source headers preserve attribution. Channel/eye examples use generated regression recordings.

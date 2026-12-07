@@ -1,6 +1,20 @@
-export * from "./types"
-export * from "./format"
-export * from "./axes"
-export * from "./get-simulation-result"
-export * from "./channel-results"
-export * from "./csv"
+export {
+  getSimulationOptions,
+  getSimulationResult,
+} from "./get-simulation-result"
+export {
+  getChannelSimulationResult,
+  getEyeDiagramResult,
+} from "./channel-results"
+export { toSimulationCsv } from "./csv"
+export type {
+  AcSweepView,
+  OperatingPoint,
+  Quantity,
+  Sample,
+  ScopeDisplay,
+  SimulationCircuitJson,
+  SimulationOption,
+  SimulationResult,
+  SimulationSeries,
+} from "./types"

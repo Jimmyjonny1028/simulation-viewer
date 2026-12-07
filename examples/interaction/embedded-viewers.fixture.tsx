@@ -1,4 +1,7 @@
-import { acCircuit, transientCircuit } from "examples/data/circuit-to-svg"
+import {
+  acDecadeSweepCircuitJson,
+  mixedTransientCircuit,
+} from "examples/data/circuit-to-svg"
 import { SimulationViewer } from "lib"
 
 export default () => (
@@ -11,11 +14,11 @@ export default () => (
     }}
   >
     <SimulationViewer
-      circuitJson={transientCircuit}
+      circuitJson={mixedTransientCircuit}
       containerStyle={{ height: "100%" }}
     />
     <SimulationViewer
-      circuitJson={acCircuit}
+      circuitJson={acDecadeSweepCircuitJson}
       hideControls
       containerStyle={{ height: "100%" }}
     />

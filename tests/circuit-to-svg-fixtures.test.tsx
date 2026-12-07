@@ -7,11 +7,13 @@ import {
 } from "../examples/data/circuit-to-svg/transient"
 import {
   SimulationViewer,
-  getResultId,
   getSimulationOptions,
   getSimulationResult,
-  isAnalysisResult,
 } from "../lib"
+import {
+  getResultId,
+  isAnalysisResult,
+} from "../lib/data/get-simulation-result"
 import { upstreamCases } from "./fixtures/upstream-circuits"
 
 for (const fixture of upstreamCases) {

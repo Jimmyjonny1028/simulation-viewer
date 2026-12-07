@@ -1,13 +1,7 @@
 import { expect, test } from "bun:test"
 import type { CircuitJson, SimulationTransientVoltageGraph } from "circuit-json"
 import { channelCircuit } from "../examples/data/channel-eye"
-import {
-  acCircuit,
-  biasCircuit,
-  transientCircuit,
-} from "../examples/data/circuit-to-svg"
 import { createLargeCircuit } from "../examples/data/circuit-to-svg/large-recording"
-import { dcVoltageSweepCircuitJson as dcSweepCircuit } from "../examples/data/circuit-to-svg/non-transient"
 import {
   acDecadeSweepCircuitJson,
   acLinearSweepCircuitJson,
@@ -20,30 +14,43 @@ import {
   parameterOperatingPointCircuitJson,
   parameterTransientCircuitJson,
 } from "../examples/data/circuit-to-svg/non-transient"
-import { mixedScopeCircuit as scopeCircuit } from "../examples/data/circuit-to-svg/transient"
 import {
-  buildAxis,
-  createAxisProjection,
-  foldEyeWindows,
-  formatMeasurement,
+  mixedScopeCircuit,
+  mixedTransientCircuit,
+} from "../examples/data/circuit-to-svg/transient"
+import {
   getChannelSimulationResult,
-  getDisplayY,
   getEyeDiagramResult,
   getSimulationOptions,
   getSimulationResult,
+} from "../lib/data"
+import {
+  buildAxis,
+  createAxisProjection,
   project,
   reduceSamples,
-} from "../lib/data"
+} from "../lib/data/axes"
+import { foldEyeWindows } from "../lib/data/channel-results"
+import { formatMeasurement } from "../lib/data/format"
+import { getDisplayY } from "../lib/data/get-simulation-result"
 import { findNearestSample } from "../lib/utils/measurements"
 
-const transientVoltageGraph = transientCircuit.find(
+const transientVoltageGraph = mixedTransientCircuit.find(
   (record): record is SimulationTransientVoltageGraph =>
     record.type === "simulation_transient_voltage_graph",
 )!
 
+function getChannelCircuitWithPattern(pattern: string): CircuitJson {
+  return channelCircuit.map((entry) =>
+    entry.type === "simulation_pcb_driver_receiver_channel"
+      ? { ...entry, pattern }
+      : entry,
+  )
+}
+
 test("reads adaptive transient timestamps and keeps voltage/current in physical units", () => {
   const circuit: CircuitJson = [
-    transientCircuit[0]!,
+    mixedTransientCircuit[0]!,
     {
       ...transientVoltageGraph,
       timestamps_ms: [0, 0.3, 2],
@@ -62,7 +69,7 @@ test("reads adaptive transient timestamps and keeps voltage/current in physical 
   expect(result.xAxis.unit).toBe("ms")
   expect(
     getSimulationResult({
-      circuitJson: transientCircuit,
+      circuitJson: mixedTransientCircuit,
       simulationExperimentId: "exp-mixed-test",
     }).series.map((series) => series.unit),
   ).toEqual(["V", "A"])
@@ -133,7 +140,7 @@ test("AC magnitude, phase and logarithmic x retain the actual frequency values",
 })
 
 test("zero-Hz log samples produce a visible warning without changing the recording", () => {
-  const circuit = acCircuit.map((entry) =>
+  const circuit = acDecadeSweepCircuitJson.map((entry) =>
     entry.type === "simulation_ac_sweep_voltage_graph"
       ? {
           ...entry,
@@ -159,11 +166,11 @@ test("zero-Hz log samples produce a visible warning without changing the recordi
 })
 
 test("operating-point records do not suppress transient waveforms in a mixed experiment", () => {
-  const bias = biasCircuit
+  const bias = dcOperatingPointCircuitJson
     .filter((entry) => entry.type !== "simulation_experiment")
     .map((entry) => ({ ...entry, simulation_experiment_id: "exp-mixed-test" }))
   const result = getSimulationResult({
-    circuitJson: [...transientCircuit, ...bias],
+    circuitJson: [...mixedTransientCircuit, ...bias],
     simulationExperimentId: "exp-mixed-test",
   })
   expect(result.series.length).toBe(2)
@@ -173,7 +180,7 @@ test("operating-point records do not suppress transient waveforms in a mixed exp
 
 test("scope divisions transform display values while keeping raw measurements", () => {
   const simulationResult = getSimulationResult({
-    circuitJson: scopeCircuit,
+    circuitJson: mixedScopeCircuit,
     simulationExperimentId: "exp-mixed-display-test",
   })
   const output = simulationResult.series[0]!
@@ -188,7 +195,7 @@ test("scope divisions transform display values while keeping raw measurements", 
 
 test("probe names and colors resolve without importing a renderer", () => {
   const circuit: CircuitJson = [
-    transientCircuit[0]!,
+    mixedTransientCircuit[0]!,
     {
       ...transientVoltageGraph,
       simulation_voltage_probe_id: "probe",
@@ -242,7 +249,7 @@ test("nanoamp values and a narrow nonzero axis keep distinct labels", () => {
 })
 
 test("descending DC sweeps retain order and cursor lookup finds nearest raw sample", () => {
-  const circuit = dcSweepCircuit.map((entry) =>
+  const circuit = dcVoltageSweepCircuitJson.map((entry) =>
     entry.type === "simulation_dc_sweep_voltage_graph"
       ? { ...entry, sweep_values: [5, 3, 0], voltage_levels: [3.3, 3, 0] }
       : entry,
@@ -259,7 +266,7 @@ test("empty data, missing simulations and malformed samples remain distinguishab
   expect(getSimulationOptions([])).toEqual([])
   expect(
     getSimulationResult({
-      circuitJson: [transientCircuit[0]!],
+      circuitJson: [mixedTransientCircuit[0]!],
       simulationExperimentId: "exp-mixed-test",
     }).series.length,
   ).toBe(0)
@@ -276,7 +283,7 @@ test("empty data, missing simulations and malformed samples remain distinguishab
     { timestamps_ms: [2, 1], voltage_levels: [0, 1] },
   ]) {
     const circuit: CircuitJson = [
-      transientCircuit[0]!,
+      mixedTransientCircuit[0]!,
       { ...transientVoltageGraph, ...patch },
     ]
     expect(() =>
@@ -289,7 +296,7 @@ test("empty data, missing simulations and malformed samples remain distinguishab
 })
 
 test("nonfinite complex inputs are rejected even when atan2 would produce a finite phase", () => {
-  const circuit = acCircuit.map((entry) =>
+  const circuit = acDecadeSweepCircuitJson.map((entry) =>
     entry.type === "simulation_ac_sweep_voltage_graph"
       ? {
           ...entry,
@@ -384,21 +391,15 @@ test("published channel and eye records resolve receivers and preserve the recor
 })
 
 test("idle channels are skipped; switching literal patterns remain eligible for eyes", () => {
-  const withPattern = (pattern: string): CircuitJson =>
-    channelCircuit.map((entry) =>
-      entry.type === "simulation_pcb_driver_receiver_channel"
-        ? { ...entry, pattern }
-        : entry,
-    )
   expect(
     getEyeDiagramResult({
-      circuitJson: withPattern("0000"),
+      circuitJson: getChannelCircuitWithPattern("0000"),
       eyeDiagramId: "receiver-eye",
     }).series.length,
   ).toBe(0)
   expect(
     getEyeDiagramResult({
-      circuitJson: withPattern("1010"),
+      circuitJson: getChannelCircuitWithPattern("1010"),
       eyeDiagramId: "receiver-eye",
     }).series.length,
   ).toBe(1)

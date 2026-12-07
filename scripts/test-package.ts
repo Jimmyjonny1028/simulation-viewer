@@ -1,19 +1,13 @@
 import assert from "node:assert/strict"
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises"
-import { createRequire } from "node:module"
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { join, resolve } from "node:path"
 
 const packageDirectory = resolve(import.meta.dir, "..")
 const directory = await mkdtemp(join(tmpdir(), "simulation-viewer-package-"))
-const require = createRequire(import.meta.url)
+const packageJson = await Bun.file(
+  join(packageDirectory, "package.json"),
+).json()
 const run = (command: string[], cwd = packageDirectory) => {
   const result = Bun.spawnSync(command, {
     cwd,
@@ -43,47 +37,50 @@ try {
   const packed = await Bun.file(join(target, "package.json")).json()
   assert.deepEqual(packed.exports["./data"], {
     types: "./dist/data/index.d.ts",
-    import: "./dist/data/index.js",
+    default: "./dist/data/index.js",
   })
   assert.ok(!(await readdir(target)).includes("examples"))
   await writeFile(
     join(directory, "package.json"),
     JSON.stringify({ private: true, type: "module" }),
   )
-  for (const dependency of Object.keys(packed.dependencies ?? {}))
-    await symlink(
-      dirname(require.resolve(`${dependency}/package.json`)),
-      join(directory, "node_modules", dependency),
-      "dir",
-    )
   // Node loads the pure data entrypoint before any React peer is installed.
   run(
     [
       "node",
       "--input-type=module",
       "-e",
-      `
+      String.raw`
     import assert from 'node:assert/strict';
-    import {formatMeasurement,getSimulationOptions} from '@tscircuit/simulation-viewer/data';
-    assert.equal(formatMeasurement(1e-9,'A'),'1 nA');
+    import {createRequire} from 'node:module';
+    import {getSimulationOptions,getSimulationResult} from '@tscircuit/simulation-viewer/data';
+    const require=createRequire(import.meta.url);
+    assert.match(require.resolve('@tscircuit/simulation-viewer'),/dist\/index\.js$/);
+    assert.match(require.resolve('@tscircuit/simulation-viewer/data'),/dist\/data\/index\.js$/);
     assert.deepEqual(getSimulationOptions([]),[]);
+    assert.throws(()=>getSimulationResult({circuitJson:[],simulationExperimentId:'missing'}));
   `,
     ],
     directory,
   )
-  for (const peer of ["react", "react-dom", "circuit-json"])
-    await symlink(
-      dirname(require.resolve(`${peer}/package.json`)),
-      join(directory, "node_modules", peer),
-      "dir",
-    )
-  await mkdir(join(directory, "node_modules/@types"), { recursive: true })
-  for (const peer of ["react", "react-dom"])
-    await symlink(
-      dirname(require.resolve(`@types/${peer}/package.json`)),
-      join(directory, "node_modules/@types", peer),
-      "dir",
-    )
+  await rm(join(directory, "node_modules"), { recursive: true })
+  await writeFile(
+    join(directory, "package.json"),
+    JSON.stringify({
+      private: true,
+      type: "module",
+      dependencies: {
+        "@tscircuit/simulation-viewer": `file:./${archive}`,
+        react: packageJson.devDependencies.react,
+        "react-dom": packageJson.devDependencies["react-dom"],
+        "circuit-json": packageJson.devDependencies["circuit-json"],
+        typescript: packageJson.devDependencies.typescript,
+        "@types/react": packageJson.devDependencies["@types/react"],
+        "@types/react-dom": packageJson.devDependencies["@types/react-dom"],
+      },
+    }),
+  )
+  run([process.execPath, "install", "--ignore-scripts"], directory)
   run(
     [
       "node",
@@ -124,15 +121,7 @@ try {
       include: ["consume.tsx"],
     }),
   )
-  run([
-    process.execPath,
-    "x",
-    "--no-install",
-    "tsc",
-    "--noEmit",
-    "-p",
-    join(directory, "tsconfig.json"),
-  ])
+  run([process.execPath, "x", "--no-install", "tsc", "--noEmit"], directory)
   console.log(
     "Packed package: Node ESM, React-free data, SSR, and consumer types passed.",
   )
