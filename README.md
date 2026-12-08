@@ -1,2 +1,52 @@
-# simulation-viewer
-React viewer for simulation results in Circuit JSON
+# @tscircuit/simulation-viewer
+
+A React viewer for saved SPICE simulation results in Circuit JSON. Interactive plots render as native SVG; `circuit-to-svg` handles static graph exports.
+
+```tsx
+import { SimulationViewer } from "@tscircuit/simulation-viewer"
+
+<SimulationViewer
+  circuitJson={circuitJson}
+  containerStyle={{ height: 600 }}
+/>
+```
+
+Supports transient voltage/current, AC magnitude and phase, DC sweeps and operating points, and scope displays. The viewer uses a single light appearance.
+
+Hover to inspect samples. Click or tap to pin or move a reading; Unpin or Escape releases it. Focus a plot and use Left/Right or Home/End to step through samples. Voltage/current and AC panes share the inspection coordinate. Wheel and drag leave the axes fixed.
+
+The host owns application navigation, file loading, borders, and export actions.
+
+| Prop | Behavior |
+| --- | --- |
+| `circuitJson` | Required saved Circuit JSON. |
+| `simulationExperimentId`, `onSimulationChange` | Controlled simulation selection. |
+| `acSweepView`, `onAcSweepViewChange` | `"both"` (default), `"magnitude"`, or `"phase"`. |
+| `hideControls`, `hideGrid` | Hide result selectors or grid lines; both default to false. |
+| `isLoading`, `error` | Host simulation status. |
+| `width`, `height`, `plotHeight` | Pixel dimensions; height defaults to 500. |
+| `containerStyle`, `className` | Host sizing and styling. |
+
+The React-free `@tscircuit/simulation-viewer/data` entrypoint exports `getSimulationOptions`, `getSimulationResult`, and `toSimulationCsv`. CSV preserves original samples and physical units.
+
+Install a released version with `bun add https://jscdn.tscircuit.com/@tscircuit/simulation-viewer/VERSION.tgz`. The host supplies React 18.2 or 19 and `circuit-json`.
+
+## Development
+
+```sh
+bun install --frozen-lockfile
+bun start
+bun run format:check
+bun run typecheck
+bun test
+bun run test:package
+bunx playwright install chromium
+bun run test:browser
+bun run build:site
+```
+
+Cosmos runs at http://localhost:5000. `bun run build` builds the package; `bun pm pack` creates a local installable archive. `bun run build:site` exports Cosmos to `cosmos-export` for Vercel.
+
+Changes merged into `main` release through pver to GitHub Packages and verify the public CDN archive, following system-block-viewer.
+
+Analog fixtures are adapted from [circuit-to-svg](https://github.com/tscircuit/circuit-to-svg/tree/8c0c6c67833fcb74fab0f2fc0626b87a59f4fd4b); their source headers preserve attribution.

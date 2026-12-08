@@ -1,0 +1,51 @@
+name: Publish to GitHub Packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: package-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'v')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      # Install public dependencies before configuring the scoped publish registry.
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run test:package
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: "@tscircuit"
+          package-manager-cache: false
+      - name: Release with pver
+        run: bun pver release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify public CDN package
+        run: |
+          viewer_version=$(bun -p "require('./package.json').version")
+          viewer_package_url="https://jscdn.tscircuit.com/@tscircuit/simulation-viewer/$viewer_version"
+          curl --fail --retry 12 --retry-all-errors --retry-delay 10 "$viewer_package_url/package.json" -o /tmp/simulation-viewer-published.json
+          curl --fail --retry 12 --retry-all-errors --retry-delay 10 "$viewer_package_url.tgz" -o /tmp/simulation-viewer.tgz
+          bun -e 'const local = require("./package.json"); const published = require("/tmp/simulation-viewer-published.json"); if (published.name !== local.name || published.version !== local.version) throw new Error("CDN package mismatch")'
+          printf 'Released @tscircuit/simulation-viewer@%s\n\n%s.tgz\n' "$viewer_version" "$viewer_package_url" >> "$GITHUB_STEP_SUMMARY"
